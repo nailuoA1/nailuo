@@ -39,7 +39,7 @@ typedef struct {
     int top;
 } OpStack;
 
-//========V4多叉树定义+前置声明（C++规范）========
+//V4多叉树定义+前置声明
 typedef struct TreeNode {
     char cateName[MAX_NAME];
     int childCnt;
@@ -64,6 +64,10 @@ TreeNode* deQue(TreeQue *q);
 void level_order_traverse();
 void search_by_category();
 
+//V5 Dijkstra最短路径前置声明
+void Dijkstra(int start, int end, int dist[], int path[]);
+void show_shortest_path();
+
 //全局变量
 CampusList list;
 OpStack op_stack;
@@ -71,7 +75,7 @@ int adjMatrix[MAX_SPOT][MAX_SPOT];
 char spotNameIndex[MAX_SPOT][MAX_NAME];
 CategoryTree root;
 
-//============V2栈函数============
+//V2栈函数
 void init_stack()
 {
     op_stack.top = -1;
@@ -80,7 +84,7 @@ void push(int type, Spot s, int idx)
 {
     if(op_stack.top >= MAX_STACK - 1)
     {
-        printf("⚠️ 操作记录栈已满\n");
+        printf("操作记录栈已满\n");
         return;
     }
     op_stack.top++;
@@ -97,20 +101,20 @@ int pop(StackElem *e)
     return 1;
 }
 
-//============V1线性表基础函数============
+//V1线性表基础函数
 void init_campus(CampusList *list) {
     list->length = 0;
 }
 int add_spot(CampusList *list, Spot spot) {
     if (list->length >= MAX_SPOT) {
-        printf("❌ 地点表已满，无法添加\n");
+        printf("地点表已满，无法添加\n");
         return 0;
     }
     list->data[list->length] = spot;
     push(1, spot, list->length);
     strcpy(spotNameIndex[list->length], spot.name);
     list->length++;
-    printf("✅ 成功添加地点：%s\n", spot.name);
+    printf("成功添加地点：%s\n", spot.name);
     return 1;
 }
 int delete_spot(CampusList *list, char *name) {
@@ -122,7 +126,7 @@ int delete_spot(CampusList *list, char *name) {
         }
     }
     if (pos == -1) {
-        printf("❌ 未找到地点：%s\n", name);
+        printf("未找到地点：%s\n", name);
         return 0;
     }
     push(2, list->data[pos], pos);
@@ -131,29 +135,29 @@ int delete_spot(CampusList *list, char *name) {
         strcpy(spotNameIndex[i], spotNameIndex[i+1]);
     }
     list->length--;
-    printf("✅ 成功删除地点：%s\n", name);
+    printf("成功删除地点：%s\n", name);
     return 1;
 }
 int query_spot(CampusList *list, char *name) {
     int i;
     for (i = 0; i < list->length; i++) {
         if (strcmp(list->data[i].name, name) == 0) {
-            printf("\n📍 地点信息：\n");
+            printf("\n地点信息：\n");
             printf("名称：%s\n", list->data[i].name);
             printf("类别：%s\n", list->data[i].category);
             printf("描述：%s\n", list->data[i].desc);
             return 1;
         }
     }
-    printf("❌ 未找到地点：%s\n", name);
+    printf("未找到地点：%s\n", name);
     return 0;
 }
 void print_all_spots(CampusList *list) {
     if (list->length == 0) {
-        printf("ℹ️  地点表为空\n");
+        printf("地点表为空\n");
         return;
     }
-    printf("\n📋 全部校园地点（共%d个）：\n", list->length);
+    printf("\n全部校园地点（共%d个）：\n", list->length);
     printf("%-20s %-10s %s\n", "名称", "类别", "描述");
     printf("----------------------------------------\n");
     for (int i = 0; i < list->length; i++) {
@@ -165,22 +169,22 @@ void print_all_spots(CampusList *list) {
 }
 void free_campus(CampusList *list) {
     list->length = 0;
-    printf("✅ 校园地点表内存已释放\n");
+    printf("校园地点表内存已释放\n");
 }
 
-//============V2撤销、日志函数============
+//V2撤销、日志函数
 void undo_operation()
 {
     StackElem e;
     if(!pop(&e))
     {
-        printf("⚠️ 暂无可撤销的历史操作\n");
+        printf("暂无可撤销的历史操作\n");
         return;
     }
     if(e.op_type == 1)
     {
         list.length--;
-        printf("✅ 撤销【新增地点】成功：%s\n", e.spot.name);
+        printf("撤销【新增地点】成功：%s\n", e.spot.name);
     }
     else if(e.op_type == 2)
     {
@@ -192,17 +196,17 @@ void undo_operation()
         list.data[e.index] = e.spot;
         strcpy(spotNameIndex[e.index], e.spot.name);
         list.length++;
-        printf("✅ 撤销【删除地点】成功：%s\n", e.spot.name);
+        printf("撤销【删除地点】成功：%s\n", e.spot.name);
     }
 }
 void print_history()
 {
     if(op_stack.top == -1)
     {
-        printf("ℹ️  暂无任何操作记录\n");
+        printf("暂无任何操作记录\n");
         return;
     }
-    printf("\n📜 操作历史日志记录：\n");
+    printf("\n操作历史日志记录：\n");
     for(int i = 0; i <= op_stack.top; i++)
     {
         if(op_stack.data[i].op_type == 1)
@@ -212,7 +216,7 @@ void print_history()
     }
 }
 
-//============V3 BF+KMP字符串算法============
+//V3 BF+KMP字符串算法
 int BF(char *s,char *p){
     int i=0,j=0;
     while(s[i]!='\0'&&p[j]!='\0'){
@@ -252,7 +256,7 @@ void classify_spot()
     {
         if(strcmp(list.data[i].category, cls) == 0)
         {
-            printf("·%s | %s\n",list.data[i].name,list.data[i].desc);
+            printf("%s | %s\n",list.data[i].name,list.data[i].desc);
             cnt++;
         }
     }
@@ -290,7 +294,7 @@ void build_adj_matrix()
             else adjMatrix[i][j] = INF;
         }
     }
-    printf("✅ 邻接矩阵初始化完成，当前共%d个有效地点\n",list.length);
+    printf("邻接矩阵初始化完成，当前共%d个有效地点\n",list.length);
     int pos1=-1,pos2=-1;
     for(int i=0;i<list.length;i++)
     {
@@ -301,12 +305,11 @@ void build_adj_matrix()
     {
         adjMatrix[pos1][pos2]=200;
         adjMatrix[pos2][pos1]=200;
-        printf("示例：第一教学楼 ↔ 第一食堂 = 200米\n");
+        printf("示例：第一教学楼 <-> 第一食堂 = 200米\n");
     }
 }
 
-//====================V4新增：多叉树核心函数（C++修正const传参，消除字符串警告）====================
-//创建树节点：形参const char* 兼容常量字符串
+//V4多叉树核心函数
 TreeNode* createTreeNode(const char* name){
     TreeNode* node = (TreeNode*)malloc(sizeof(TreeNode));
     strcpy(node->cateName,name);
@@ -315,7 +318,6 @@ TreeNode* createTreeNode(const char* name){
     for(int i=0;i<MAX_CHILD;i++) node->child[i]=NULL;
     return node;
 }
-//构建分类树（C++直接传字面量字符串无警告）
 void build_category_tree(){
     root = createTreeNode("东校区");
     TreeNode *p1 = createTreeNode("教学楼");
@@ -325,7 +327,6 @@ void build_category_tree(){
     root->child[root->childCnt++] = p2;
     root->child[root->childCnt++] = p3;
 
-    //遍历所有地点，挂入对应分类节点
     for(int i=0;i<list.length;i++){
         Spot s = list.data[i];
         if(strcmp(s.category,"教学楼")==0){
@@ -336,9 +337,8 @@ void build_category_tree(){
             p3->spotList[p3->spotNum++] = s;
         }
     }
-    printf("✅ 层级分类树构建完成：东校区→教学楼/宿舍/食堂\n");
+    printf("层级分类树构建完成：东校区->教学楼/宿舍/食堂\n");
 }
-//层序遍历队列
 void initQue(TreeQue *q){
     q->front = q->rear = 0;
 }
@@ -351,19 +351,18 @@ void enQue(TreeQue *q,TreeNode* n){
 TreeNode* deQue(TreeQue *q){
     return q->data[q->front++];
 }
-//层次BFS遍历
 void level_order_traverse(){
     if(root==NULL){
-        printf("⚠️ 请先构建分类树！\n");
+        printf("请先构建分类树！\n");
         return;
     }
     TreeQue q;
     initQue(&q);
     enQue(&q,root);
-    printf("\n📂【树形层级遍历结果】\n");
+    printf("\n树形层级遍历结果\n");
     while(!isQueEmpty(&q)){
         TreeNode* cur = deQue(&q);
-        printf("【分类】%s：",cur->cateName);
+        printf("分类【%s】：",cur->cateName);
         for(int i=0;i<cur->spotNum;i++){
             printf("%s ",cur->spotList[i].name);
         }
@@ -373,10 +372,9 @@ void level_order_traverse(){
         }
     }
 }
-//树形分类检索
 void search_by_category(){
     if(root==NULL){
-        printf("⚠️ 请先构建分类树！\n");
+        printf("请先构建分类树！\n");
         return;
     }
     char findCate[MAX_NAME];
@@ -390,20 +388,115 @@ void search_by_category(){
         TreeNode* cur = deQue(&q);
         if(strcmp(cur->cateName,findCate)==0){
             findFlag=1;
-            printf("\n✅找到分类【%s】下地点：\n",findCate);
+            printf("\n找到分类【%s】下地点：\n",findCate);
             for(int i=0;i<cur->spotNum;i++){
-                printf("·%s | %s\n",cur->spotList[i].name,cur->spotList[i].desc);
+                printf("%s | %s\n",cur->spotList[i].name,cur->spotList[i].desc);
             }
             break;
         }
         for(int i=0;i<cur->childCnt;i++) enQue(&q,cur->child[i]);
     }
-    if(!findFlag) printf("❌无此分类\n");
+    if(!findFlag) printf("无此分类\n");
 }
 
-//================菜单================
+//V5新增：Dijkstra最短路径算法
+void Dijkstra(int start, int end, int dist[], int path[])
+{
+    int vis[MAX_SPOT];
+    int n = list.length;
+    for(int i = 0; i < n; i++)
+    {
+        dist[i] = adjMatrix[start][i];
+        vis[i] = 0;
+        path[i] = start;
+    }
+    vis[start] = 1;
+    for(int i = 1; i < n; i++)
+    {
+        int min_val = INF;
+        int u = -1;
+        for(int j = 0; j < n; j++)
+        {
+            if(!vis[j] && dist[j] < min_val)
+            {
+                min_val = dist[j];
+                u = j;
+            }
+        }
+        if(u == -1) break;
+        vis[u] = 1;
+        for(int v = 0; v < n; v++)
+        {
+            if(!vis[v] && adjMatrix[u][v] != INF && dist[v] > dist[u] + adjMatrix[u][v])
+            {
+                dist[v] = dist[u] + adjMatrix[u][v];
+                path[v] = u;
+            }
+        }
+    }
+}
+
+void show_shortest_path()
+{
+    if(list.length == 0)
+    {
+        printf("暂无地点数据，无法查询路径\n");
+        return;
+    }
+    char startName[MAX_NAME], endName[MAX_NAME];
+    int startIdx = -1, endIdx = -1;
+    int dist[MAX_SPOT], path[MAX_SPOT];
+    int route[MAX_SPOT], routeCnt = 0;
+
+    printf("请输入起点地点名称：");
+    fgets(startName, MAX_NAME, stdin);
+    startName[strcspn(startName, "\n")] = 0;
+    printf("请输入终点地点名称：");
+    fgets(endName, MAX_NAME, stdin);
+    endName[strcspn(endName, "\n")] = 0;
+
+    for(int i = 0; i < list.length; i++)
+    {
+        if(strcmp(spotNameIndex[i], startName) == 0) startIdx = i;
+        if(strcmp(spotNameIndex[i], endName) == 0) endIdx = i;
+    }
+    if(startIdx == -1 || endIdx == -1)
+    {
+        printf("起点或终点不存在！\n");
+        return;
+    }
+    if(startIdx == endIdx)
+    {
+        printf("起点与终点为同一地点，距离0米\n");
+        return;
+    }
+
+    Dijkstra(startIdx, endIdx, dist, path);
+    if(dist[endIdx] >= INF)
+    {
+        printf("两点之间无连通路径\n");
+        return;
+    }
+    int cur = endIdx;
+    while(cur != startIdx)
+    {
+        route[routeCnt++] = cur;
+        cur = path[cur];
+    }
+    route[routeCnt++] = startIdx;
+
+    printf("\n最短导航路径（总距离：%d米）\n", dist[endIdx]);
+    for(int i = routeCnt - 1; i >= 0; i--)
+    {
+        printf("%s", spotNameIndex[route[i]]);
+        if(i > 0) printf(" -> ");
+    }
+    printf("\n");
+}
+
+//菜单
 void menu() {
-    printf("\n===== 校园导航查询系统 V4.0 C++版【多叉树层级分类】=====\n");
+    printf("\n===== 校园导航查询系统 V5.0 C++版 Dijkstra最短路径 =====\n");
     printf("1. 添加地点\n");
     printf("2. 删除地点\n");
     printf("3. 查询地点\n");
@@ -416,6 +509,7 @@ void menu() {
     printf("10.构建层级分类树【V4新增】\n");
     printf("11.层次遍历全分类地点【V4新增】\n");
     printf("12.树形检索指定分类【V4新增】\n");
+    printf("13.查询两点最短导航路径【V5新增 Dijkstra】\n");
     printf("0. 退出系统\n");
     printf("请输入选择：");
 }
@@ -433,6 +527,7 @@ int main() {
     add_spot(&list, s1);
     add_spot(&list, s2);
     add_spot(&list, s3);
+    build_adj_matrix();
 
     int choice;
     char name[MAX_NAME];
@@ -478,13 +573,13 @@ int main() {
             case 10: build_category_tree(); break;
             case 11: level_order_traverse(); break;
             case 12: search_by_category(); break;
-
+            case 13: show_shortest_path(); break;
             case 0:
                 free_campus(&list);
-                printf("👋 退出系统\n");
+                printf("退出系统\n");
                 return 0;
             default:
-                printf("❌ 无效输入，请重新选择\n");
+                printf("无效输入，请重新选择\n");
         }
     }
     return 0;
